@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="../css/commun.css?v=8">
-  <link rel="stylesheet" href="../css/page-competences.css?v=4">
+  <link rel="stylesheet" href="../css/page-competences.css?v=9">
 </head>
 <body>
   <div id="chargeur" aria-hidden="true">
@@ -36,72 +36,53 @@
   </header>
 
   <main>
-    <section class="entete"><h1 id="t-page">Compétences</h1></section>
+    <section class="entete">
+      <h1 id="t-page">Compétences</h1>
+      <p class="intro">Choisissez votre besoin, ou les compétences qui vous intéressent : les tâches où je les ai mises en œuvre, en stage et en projet, s'affichent ici.</p>
+    </section>
 
-    <section class="cat">
-      <h2>Techniques</h2>
-      <div class="liste">
-        <article class="skill">
-          <h3><i class="fas fa-code" aria-hidden="true"></i><a href="projets.html?open=htmlcss">HTML/CSS</a> <i class="fas fa-arrow-right fleche" aria-hidden="true"></i></h3>
-          <p>Développement de sites web responsifs avec une maîtrise avancée des flexbox et des grid layouts. Création d’interfaces modernes, animations CSS fluides et optimisation de l’expérience utilisateur.</p>
-        </article>
-        <article class="skill">
-          <h3><i class="fab fa-python" aria-hidden="true"></i><a href="projets.html?open=python">Python</a> <i class="fas fa-arrow-right fleche" aria-hidden="true"></i></h3>
-          <p>Développement de scripts d’automatisation, analyse et traitement de données. Utilisation de bibliothèques Python pour la manipulation de fichiers, l’automatisation système et la création d’outils sur mesure.</p>
-        </article>
-        <article class="skill">
-          <h3><i class="fas fa-database" aria-hidden="true"></i><a href="projets.html?open=sql">SQL</a> <i class="fas fa-arrow-right fleche" aria-hidden="true"></i></h3>
-          <p>Conception, gestion et optimisation de bases de données relationnelles. Maîtrise des requêtes complexes, optimisation des performances et maintenance des schémas de données.</p>
-        </article>
-        <article class="skill">
-          <h3><i class="fas fa-network-wired" aria-hidden="true"></i><a href="projets.html?open=reseau">TCP/IP</a> <i class="fas fa-arrow-right fleche" aria-hidden="true"></i></h3>
-          <p>Configuration de réseaux locaux, mise en place de VLANs, routage statique et dynamique. Administration de services essentiels tels que DHCP, DNS et gestion du trafic réseau.</p>
-        </article>
-        <article class="skill">
-          <h3><i class="fas fa-server" aria-hidden="true"></i><a href="projets.html?open=linux">Linux</a> <i class="fas fa-arrow-right fleche" aria-hidden="true"></i></h3>
-          <p>Administration système sous Debian/Ubuntu : gestion des services, configuration de la sécurité, installation de paquets et scripting Bash pour automatiser les tâches système.</p>
-        </article>
+    <section class="moteur" aria-label="Moteur de compétences">
+      <aside class="choix" aria-label="Choisir des compétences" data-lenis-prevent>
+        <h2>Votre besoin</h2>
+        <div class="besoins" id="besoins"></div>
+        <details class="precis" id="precis" open><summary><h2>Ou des compétences précises</h2></summary>
+          <div id="groupes"></div></details>
+        <button class="effacer" id="effacer" hidden>Tout effacer</button>
+      </aside>
+      <div class="resultats" aria-live="polite">
+        <div class="selection" id="selection" hidden></div>
+        <div class="vide" id="vide">
+          <b>Que recherchez-vous ?</b>
+          <p>Sélectionnez un besoin, par exemple « Maintenir et faire évoluer un SI », ou une ou plusieurs compétences. Chaque tâche indique où elle a été réalisée et renvoie vers le détail.</p>
+          <span class="indice">Commencez par un besoin</span>
+        </div>
+        <div class="liste" id="liste"></div>
       </div>
     </section>
 
-    <section class="cat">
-      <h2>Certifications & Formations</h2>
-      <div class="liste">
-        <article class="skill">
-          <h3><i class="fas fa-certificate" aria-hidden="true"></i><span>PIX</span></h3>
+    <section class="formations" id="formations">
+      <h2>Certifications &amp; Formations</h2>
+      <div class="certifs">
+        <article class="certif">
+          <h3><i class="fas fa-certificate" aria-hidden="true"></i>PIX</h3>
           <p>Certification officielle des compétences numériques couvrant la maîtrise des outils informatiques, la sécurité, la gestion des données et les usages professionnels du numérique.</p>
         </article>
-        <article class="skill">
-          <h3><i class="fas fa-shield-alt" aria-hidden="true"></i><span>MOOC ANSSI</span></h3>
+        <article class="certif">
+          <h3><i class="fas fa-shield-alt" aria-hidden="true"></i>MOOC ANSSI</h3>
           <p>Formation complète en cybersécurité dispensée par l’ANSSI, abordant les notions essentielles de protection des systèmes d’information, gestion des risques et bonnes pratiques en sécurité numérique.</p>
         </article>
-        <article class="skill">
-          <h3><i class="fas fa-leaf" aria-hidden="true"></i><span>Fresque du numérique</span></h3>
+        <article class="certif">
+          <h3><i class="fas fa-leaf" aria-hidden="true"></i>Fresque du numérique</h3>
           <p>Animation d’ateliers de sensibilisation aux impacts environnementaux du numérique et aux bonnes pratiques responsables permettant de réduire l’empreinte écologique liée aux usages digitaux.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="cat">
-      <h2>Soft Skills</h2>
-      <div class="liste">
-        <article class="skill">
-          <h3><i class="fas fa-check" aria-hidden="true"></i><span>Sérieux</span></h3>
-          <p>Sens du détail, respect strict des délais et grande rigueur dans la gestion des tâches et projets, garantissant un travail fiable et de qualité.</p>
-        </article>
-        <article class="skill">
-          <h3><i class="fas fa-users" aria-hidden="true"></i><span>Esprit d'équipe</span></h3>
-          <p>Excellente capacité à collaborer efficacement, à communiquer clairement et à contribuer au bon déroulement d’un travail de groupe grâce à une attitude constructive.</p>
-        </article>
-        <article class="skill">
-          <h3><i class="fas fa-heart" aria-hidden="true"></i><span>Savoir-être</span></h3>
-          <p>Professionnalisme, adaptabilité et comportement approprié dans toute situation. Capacité à s’ajuster rapidement aux environnements et interlocuteurs variés.</p>
         </article>
       </div>
     </section>
   </main>
 
+  <button class="bandeau" id="bandeau">Voir les tâches ↓</button>
+
   <div id="pied"></div>
+  <p class="credit">Photos : stage, Kbh3rd, <a href="https://commons.wikimedia.org/wiki/File:Ethernet_Patch_Panel_20171121_130458.jpg" target="_blank" rel="noopener">CC BY 4.0</a> ; fil rouge TAAF, Masdestructive, <a href="https://commons.wikimedia.org/wiki/File:Batelco_Network_Operations_Centre_(NOC).JPG" target="_blank" rel="noopener">CC BY-SA 3.0</a> ; projets, voir les <a href="mentions-legales.html">mentions légales</a>.</p>
 
   <div id="feuille" role="dialog" aria-modal="true" aria-labelledby="f-t" data-lenis-prevent>
     <img id="f-i" alt="">
@@ -114,6 +95,6 @@
   <script src="../js/lib/ScrollTrigger.min.js"></script>
   <script src="../js/lib/lenis.min.js"></script>
   <script src="../js/commun.js?v=8"></script>
-  <script src="../js/competences.js?v=4"></script>
+  <script src="../js/competences.js?v=7"></script>
 </body>
 </html>

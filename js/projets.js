@@ -28,7 +28,9 @@ $$('.filtre').forEach(b => b.addEventListener('click', () => {
 // Les liens de la page Compétences ouvrent directement le bon projet.
 const VERS = { htmlcss: 'chess', sql: 'csgd', python: 'raspberrypi', reseau: 'raspberrypi', linux: 'linux' };
 function ouvrirDepuisLien() {
-  const cle = VERS[new URLSearchParams(location.search).get('open')];
+  // Accepte un mot-clé de compétence (ancien lien) ou directement le nom d'un projet (moteur de compétences).
+  const v = new URLSearchParams(location.search).get('open') || '';
+  const cle = VERS[v] || (/^[a-z]+$/.test(v) && $(`.photo[data-p="${v}"]`) ? v : null);
   if (!cle) return;
   const b = $(`.photo[data-p="${cle}"]`);
   toutDevoiler();

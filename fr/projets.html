@@ -142,6 +142,8 @@
       <p class="popup-description">
         Ce projet consistait à développer une plateforme d'échecs en ligne, jouable directement dans le navigateur. Un serveur Node.js (Express et Socket.IO) gère les parties, valide chaque coup avec chess.js et synchronise le plateau, les chronomètres et le chat entre les joueurs et les spectateurs. Le client est écrit en HTML, CSS et JavaScript, sans framework.
       </p>
+      <p class="popup-reflection"><strong>Réflexion personnelle</strong>Ce projet m’a fait passer d’une logique de page web à celle d’une application client-serveur. Ma principale prise de conscience a été de ne jamais faire confiance au navigateur : c’est le serveur qui valide chaque coup et qui garde la clé de l’API GIPHY. Ce réflexe, se demander ce qu’un utilisateur pourrait truquer, je le retrouve en sécurité. Avec le recul, j’ajouterais des comptes et une base de données pour que les parties ne soient pas perdues au redémarrage.</p>
+
       <div class="popup-documents-title">Documents</div>
       <div class="popup-document">
         <a href="https://github.com/Huguescy9/chess-mp" target="_blank" rel="noopener">Code source sur GitHub</a>
@@ -182,6 +184,8 @@
       <p class="popup-description">
         Ce projet consistait à développer une application web de gestion administrative pour un service informatique. Les données des employés et du matériel sont importées depuis des fichiers CSV dans une base MySQL (PDO), consultées dans des tableaux filtrables, puis exportées en CSV ou en fiches PDF générées avec FPDF.
       </p>
+      <p class="popup-reflection"><strong>Réflexion personnelle</strong>Ce projet m’a confronté à une vraie demande de service informatique : suivre le matériel et préparer l’arrivée d’un nouvel employé. J’ai compris qu’un outil interne doit d’abord faire gagner du temps à ceux qui l’utilisent, d’où le choix de tableaux filtrables et de fiches PDF prêtes à signer. La fiche de bienvenue contenant un mot de passe provisoire m’a aussi fait réfléchir à la manière de le transmettre sans l’exposer. Je soignerais aujourd’hui davantage la sécurité de ce point.</p>
+
       <div class="popup-documents-title">Documents</div>
       <div class="popup-document">
         <a href="https://github.com/Huguescy9/csgd" target="_blank" rel="noopener">Code source sur GitHub</a>
@@ -245,7 +249,7 @@
 
       <!-- DOCUMENTS -->
       <!-- RÉFLEXION PERSONNELLE -->
-      <p class="popup-reflection"><strong>Réflexion personnelle</strong>Ce projet m’a fait prendre conscience que la plupart des failles viennent d’abord des comportements humains : un bon mot de passe ou un peu de vigilance évitent souvent le pire.</p>
+      <p class="popup-reflection"><strong>Réflexion personnelle</strong>En construisant le catalogue de vulnérabilités en groupe, je m’attendais à parler surtout de failles techniques. J’ai constaté que la plupart des scénarios étudiés, comme le phishing ou la clé USB piégée, exploitent d’abord un comportement humain. Cela a changé ma façon de voir la sécurité : une protection n’est efficace que si les utilisateurs la comprennent. Je retiens qu’un technicien doit aussi savoir expliquer simplement, une compétence que j’ai retrouvée en stage au contact des agents.</p>
 
       <div class="popup-documents-title">Documents</div>
       <div class="popup-document">
@@ -322,7 +326,7 @@
         </p>
 
       <!-- RÉFLEXION PERSONNELLE -->
-      <p class="popup-reflection"><strong>Réflexion personnelle</strong>Voir une LED réagir à une mesure réelle m’a montré concrètement comment le réseau, l’électronique et le code travaillent ensemble, et m’a donné envie d’explorer davantage l’IoT.</p>
+      <p class="popup-reflection"><strong>Réflexion personnelle</strong>Au départ, je pensais que la difficulté serait la programmation des LEDs et du capteur. En réalité, l’étape la plus formatrice a été de retrouver la carte sur le réseau avec netdiscover puis de travailler à distance en SSH, sans écran : j’ai compris qu’un équipement réseau s’administre avant tout à distance. Avec le recul, je centraliserais les mesures sur un serveur pour pouvoir les superviser, ce qui rejoint ce que j’ai fait ensuite avec Grafana et Loki. Ce projet a été mon premier pas vers l’administration de systèmes connectés.</p>
 
       <div class="popup-documents-title">Documents</div>
       <div class="popup-document">
@@ -380,7 +384,7 @@
       </p>
 
       <!-- RÉFLEXION PERSONNELLE -->
-      <p class="popup-reflection"><strong>Réflexion personnelle</strong>Ce projet m’a montré que derrière chaque connexion se cache une infrastructure physique précise, et qu’apprendre à lire une documentation technique est une compétence aussi importante que la pratique.</p>
+      <p class="popup-reflection"><strong>Réflexion personnelle</strong>Ce projet m’a d’abord semblé théorique, car il reposait surtout sur l’analyse de documents techniques. J’ai compris son intérêt plus tard, en stage : face à douze câbles non repérés, c’est la méthode et la lecture des mesures qui m’ont permis de retrouver le bon, et non l’intuition. J’en retiens qu’une infrastructure se comprend d’abord sur le papier avant d’intervenir dessus. Je cherche aujourd’hui à systématiquement relier la documentation au terrain.</p>
 
       <div class="popup-documents-title">Documents</div>
       <div class="popup-document">
@@ -434,7 +438,7 @@
       </p>
 
       <!-- RÉFLEXION PERSONNELLE -->
-      <p class="popup-reflection"><strong>Réflexion personnelle</strong>J’ai compris qu’un chiffrement bien configuré protège réellement les données, mais qu’il demande de la rigueur : une erreur de manipulation peut rendre l’accès impossible, même pour son propriétaire.</p>
+      <p class="popup-reflection"><strong>Réflexion personnelle</strong>Chiffrer un disque avec LUKS m’a paru simple techniquement, mais ce projet m’a surtout fait mesurer les conséquences d’une erreur : une clé perdue ou une mauvaise manipulation rend les données inaccessibles, même pour leur propriétaire. J’ai appris à préparer une intervention avant de l’exécuter, en pensant aux sauvegardes et à la gestion des clés. Cette rigueur m’a servi ensuite pour durcir des serveurs, où chaque changement peut couper un accès. Je documenterais aujourd’hui davantage chaque étape.</p>
 
       <div class="popup-documents-title">Documents</div>
       <div class="popup-document">
@@ -507,7 +511,7 @@
       </p>
 
       <!-- RÉFLEXION PERSONNELLE -->
-      <p class="popup-reflection"><strong>Réflexion personnelle</strong>Ce projet m'a fait comprendre que la sécurité d'un outil ne se limite pas au chiffrement : elle dépend aussi de l'exploitation au quotidien (sauvegardes, supervision, plans de reprise). Choisir où sont stockées ses données, c'est aussi choisir de qui l'on dépend.</p>
+      <p class="popup-reflection"><strong>Réflexion personnelle</strong>Ce projet m’a obligé à penser un service dans son ensemble, et pas seulement sa partie technique. J’ai compris que la sécurité d’une messagerie ne se limite pas au chiffrement : elle dépend aussi des sauvegardes, de la supervision et des plans de reprise, et donc de l’organisation de l’entreprise. Le plus difficile a été de concilier niveau de sécurité et facilité d’usage. Je retiens que choisir où sont hébergées ses données, c’est aussi choisir de qui l’on dépend.</p>
 
       <div class="popup-documents-title">Documents</div>
       <div class="popup-document">
@@ -576,7 +580,7 @@
       </p>
 
       <!-- RÉFLEXION PERSONNELLE -->
-      <p class="popup-reflection"><strong>Réflexion personnelle</strong>Voir apparaître mon message décodé sans erreur m'a montré à quel point la synchronisation est déterminante : sans elle, la chaîne ne fonctionne tout simplement pas. La SDR m'a aussi fait mesurer la liberté qu'apporte un système entièrement programmable.</p>
+      <p class="popup-reflection"><strong>Réflexion personnelle</strong>C’est le projet où j’ai le plus appris par l’échec : tant que la synchronisation n’était pas correcte, la chaîne ne décodait rien, sans message d’erreur clair. J’ai dû procéder étape par étape, en vérifiant la constellation à chaque bloc, pour isoler le problème. Voir enfin le message décodé sans erreur m’a appris la valeur d’une démarche méthodique face à un système complexe. Cette approche de diagnostic, je l’applique désormais à tout dépannage.</p>
 
       <div class="popup-documents-title">Documents</div>
       <div class="popup-document">
@@ -602,6 +606,6 @@
   <script src="../js/lib/ScrollTrigger.min.js"></script>
   <script src="../js/lib/lenis.min.js"></script>
   <script src="../js/commun.js?v=8"></script>
-  <script src="../js/projets.js?v=7"></script>
+  <script src="../js/projets.js?v=8"></script>
 </body>
 </html>
