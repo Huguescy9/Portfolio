@@ -14,13 +14,23 @@
 .cote .bouton, .cote .geste { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px 22px; font-size: 1.05rem; }
 .astuce { color: var(--gris); font-size: .95rem; margin-top: 4px; }
 
-#visionneuse { position: fixed; inset: 0; z-index: 60; background: var(--nuit); overflow-y: auto; visibility: hidden; padding: 70px var(--marge) 50px; }
+#visionneuse { position: fixed; inset: 0; z-index: 60; background: var(--nuit); overflow: auto; visibility: hidden; padding: 70px var(--marge) 50px; }
 #visionneuse img { display: block; width: min(1000px, 100%); height: auto; margin: 0 auto; background: #fff; }
 #fermerCv { position: fixed; top: 14px; right: 14px; z-index: 61; background: var(--clair); color: var(--nuit); padding: 11px 18px; font-weight: 700; display: none; }
+
+.inviter { margin-top: clamp(18px, 4vh, 40px); }
+.inviter p { font-family: var(--titre); text-transform: uppercase; font-size: clamp(1.6rem, 2.4vw, 2.2rem); line-height: 1.2; margin-bottom: 14px; text-wrap: balance; }
 
 @media (max-width: 899px) {
   .entete { padding: 82px 16px 6px; }
   .cv { grid-template-columns: 1fr; padding: 16px 16px 60px; }
-  .cote { position: static; order: -1; }
-  #visionneuse { padding: 64px 0 30px; }
+  /* Les boutons passent avant le CV, l'invitation après. */
+  .cv { gap: 14px; }
+  .cote { display: contents; }
+  .cote > .bouton, .cote > .geste { order: -1; }
+  .feuille-cv { margin-top: 12px; }
+  .inviter { margin-top: 30px; }
+  /* Agrandi, le CV fait 900 px de large : on le lit en le faisant glisser. */
+  #visionneuse { padding: 70px 0 30px; overscroll-behavior: contain; }
+  #visionneuse img { width: 900px; max-width: none; margin: 0; }
 }

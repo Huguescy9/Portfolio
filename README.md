@@ -18,7 +18,7 @@
 
 ---
 
-Portfolio personnel d'un étudiant en **BUT Réseaux et Télécommunications** (IUT de La Réunion, 2023-2026), à la recherche d'un emploi dans les réseaux et les télécommunications.
+Portfolio personnel d'un étudiant en **BUT Réseaux et Télécommunications** (IUT de La Réunion, 2024-2027), à la recherche d'un emploi dans les réseaux et les télécommunications.
 
 Le site présente mes projets (chat souverain, cybersécurité, Raspberry Pi, fibre optique, Linux…), mes compétences, mon parcours et mon CV.
 

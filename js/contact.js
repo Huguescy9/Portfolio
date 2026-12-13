@@ -15,14 +15,16 @@ const form = $('#contact-form'), etat = $('#etat');
 function montrer(classe, texte) { etat.className = 'etat ' + classe; etat.textContent = texte; }
 form.addEventListener('submit', e => {
   e.preventDefault();
+  if (form.dataset.envoi) return; // déjà en cours
+  form.dataset.envoi = '1';
   $('#time').value = new Date().toLocaleString();
   const bouton = form.querySelector('button');
-  bouton.disabled = true;
+  bouton.setAttribute('aria-disabled', 'true');
   bouton.textContent = 'Envoi...';
   etat.className = 'etat';
   const envoi = window.emailjs ? emailjs.sendForm('service_m2yfsk6', 'template_sxbx8dh', form) : Promise.reject(new Error('EmailJS indisponible'));
   envoi
     .then(() => { montrer('ok', etat.dataset.ok); form.reset(); })
     .catch(err => { console.error('Erreur EmailJS :', err); montrer('erreur', etat.dataset.erreur); })
-    .finally(() => { bouton.disabled = false; bouton.textContent = 'Envoyer le message'; });
+    .finally(() => { delete form.dataset.envoi; bouton.removeAttribute('aria-disabled'); bouton.textContent = 'Envoyer le message'; etat.focus(); });
 });

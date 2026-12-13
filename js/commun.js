@@ -115,8 +115,9 @@ const entree = new Promise(fin => {
   if (!chargeur || calme) { if (chargeur) chargeur.style.display = 'none'; fin(); return; }
   const premiere = document.documentElement.classList.contains('premiere');
   const delai = ms => new Promise(r => setTimeout(r, ms));
-  const charge = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }));
-  const pret = Promise.race([Promise.all([charge, document.fonts.ready]), delai(premiere ? 5000 : 1200)]);
+  // On attend les polices et, sur l'accueil, la photo d'ouverture ; les autres images arrivent ensuite.
+  const photo = $('.intro-photo');
+  const pret = Promise.race([Promise.all([document.fonts.ready, photo ? photo.decode().catch(() => {}) : null]), delai(premiere ? 2500 : 900)]);
   const lever = () => {
     gsap.to(chargeur, { yPercent: -100, duration: premiere ? .9 : .6, ease: 'power4.inOut', onComplete: () => { chargeur.style.visibility = 'hidden'; if (lenis) lenis.start(); } });
     setTimeout(fin, premiere ? 380 : 220);
@@ -127,19 +128,48 @@ const entree = new Promise(fin => {
   const ciel = cielEtoile($('#ch-ciel'));
   const n = $('#ch-n'), b = $('#ch-b'), v = { p: 0 };
   const montre = () => { n.textContent = Math.round(v.p); b.style.transform = 'scaleX(' + v.p / 100 + ')'; };
+  // Le chargeur redevient un simple rideau pour les pages suivantes.
+  let fini = false, tl = null;
+  const ranger = () => {
+    ciel.arreter();
+    chargeur.style.visibility = 'hidden';
+    chargeur.style.background = '';
+    gsap.set(chargeur, { opacity: 1 });
+    document.documentElement.classList.remove('premiere');
+    if (lenis) lenis.start();
+  };
+  // Un clic, une touche ou un défilement suffit pour passer l'animation.
+  const gestes = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+  const passer = () => {
+    if (fini) return;
+    fini = true;
+    gestes.forEach(g => removeEventListener(g, passer));
+    montee.kill(); gsap.killTweensOf(v); if (tl) tl.kill();
+    gsap.to(chargeur, { opacity: 0, duration: .35, ease: 'power2.out', onComplete: ranger });
+    fin();
+  };
+  const terminer = () => { if (fini) return; fini = true; gestes.forEach(g => removeEventListener(g, passer)); ranger(); };
+  const aide = document.createElement('span');
+  aide.className = 'ch-passer';
+  aide.textContent = matchMedia('(hover:hover)').matches ? 'Cliquez pour passer' : 'Touchez pour passer';
+  chargeur.appendChild(aide);
+
   gsap.from('.ch-haut > *', { opacity: 0, y: 12, duration: .6, stagger: .1, ease: 'power3.out' });
   gsap.from('.ch-compte', { opacity: 0, y: 40, duration: .8, ease: 'power3.out' });
-  gsap.to(ciel.v, { vit: .012, trace: .04, duration: 2.6, ease: 'power2.in' });
-  const montee = gsap.to(v, { p: 90, duration: 2.2, ease: 'power2.inOut', onUpdate: montre });
-  Promise.all([pret, delai(2200)]).then(() => {
+  gsap.to(ciel.v, { vit: .012, trace: .04, duration: 1.8, ease: 'power2.in' });
+  const montee = gsap.to(v, { p: 90, duration: 1.4, ease: 'power2.inOut', onUpdate: montre });
+  gestes.forEach(g => addEventListener(g, passer, { passive: true }));
+  Promise.all([pret, delai(1400)]).then(() => {
+    if (fini) return;
     montee.kill();
-    gsap.to(v, { p: 100, duration: .4, ease: 'power1.inOut', onUpdate: montre, onComplete: () => {
-      const tl = gsap.timeline({ onComplete: () => { ciel.arreter(); chargeur.style.visibility = 'hidden'; if (lenis) lenis.start(); } });
-      tl.to(['.ch-haut', '.ch-compte', '.ch-barre'], { opacity: 0, duration: .3 });
+    gsap.to(v, { p: 100, duration: .3, ease: 'power1.inOut', onUpdate: montre, onComplete: () => {
       // Sur l'accueil, la page fournit la place exacte des lettres de HUGUES.
       const lettres = typeof window.motAccueil === 'function' ? Promise.resolve(window.voilePret).then(() => window.motAccueil()).catch(() => null) : Promise.resolve(null);
       lettres.then(mot => {
-        if (!mot) { tl.add(lever); return; }
+        if (fini) return;
+        tl = gsap.timeline({ onComplete: terminer });
+        tl.to(['.ch-haut', '.ch-compte', '.ch-barre', '.ch-passer'], { opacity: 0, duration: .3 });
+        if (!mot) { tl.add(fin, '<.2').to(chargeur, { yPercent: -100, duration: .9, ease: 'power4.inOut' }, '<'); return; }
         window.huguesForme = true;
         ciel.masquer(mot);
         chargeur.style.background = 'transparent';
@@ -180,7 +210,10 @@ function basculeMenu(ouvert) {
   bMenu.setAttribute('aria-expanded', ouvert);
   bMenu.textContent = ouvert ? 'Fermer' : 'Menu';
   if (lenis) ouvert ? lenis.stop() : lenis.start();
+  // Le contenu caché derrière le menu n'est plus atteignable.
+  ['main', '#pied', '.credit'].forEach(s => { const e = $(s); if (e) e.inert = ouvert; });
 }
+matchMedia('(min-width: 900px)').addEventListener('change', e => { if (e.matches && menu.classList.contains('ouvert')) basculeMenu(false); });
 bMenu.addEventListener('click', () => basculeMenu(!menu.classList.contains('ouvert')));
 menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => basculeMenu(false)));
 
@@ -195,6 +228,13 @@ function leverTitre(sel) {
     entree.then(() => gsap.to(sel + ' span', { yPercent: 0, duration: .95, stagger: .05, ease: 'power4.out' }));
   }
 }
+
+// Message lu par les lecteurs d'écran, sans rien afficher.
+const vocal = document.createElement('p');
+vocal.className = 'sr';
+vocal.setAttribute('role', 'status');
+document.body.appendChild(vocal);
+function direSeulement(t) { vocal.textContent = ''; setTimeout(() => { vocal.textContent = t; }, 60); }
 
 // Message discret à l'écran.
 const toast = $('#toast');
@@ -256,20 +296,48 @@ function bloquer(oui) {
   if (lenis) oui ? lenis.stop() : lenis.start();
   if (!matchMedia('(hover:hover)').matches) document.documentElement.style.overflow = oui ? 'hidden' : '';
 }
-async function ouvrirFiche(b) {
+// Fenêtre plein écran : le reste de la page est mis hors d'atteinte (clavier, lecteur d'écran).
+function isoler(fenetre, oui) {
+  [...document.body.children].forEach(e => { if (e !== fenetre && e.id !== 'toast' && e.tagName !== 'SCRIPT') e.inert = oui; });
+}
+// Les touches de défilement agissent sur la fenêtre, même quand le focus est sur son bouton Fermer.
+function defilerAuClavier(fenetre, bouton) {
+  fenetre.tabIndex = -1;
+  bouton.addEventListener('keydown', e => {
+    const h = fenetre.clientHeight * .85, pas = { ArrowDown: 60, ArrowUp: -60, PageDown: h, PageUp: -h, Home: -1e6, End: 1e6 }[e.key];
+    if (pas) { e.preventDefault(); fenetre.scrollBy({ top: pas, behavior: calme ? 'auto' : 'smooth' }); }
+  });
+}
+fe.prepend(clore);
+defilerAuClavier(fe, clore);
+// Sur la page Projets, l'adresse suit la fiche ouverte ; ailleurs elle ne change pas.
+const surProjets = /projets\.html$/.test(location.pathname);
+const adresseFiche = cle => surProjets ? '?open=' + cle : location.href;
+let parLien = false, retourDemande = false;
+
+// mode : 'lien' (adresse ?open=) ou 'avance' (bouton Suivant du navigateur) n'ajoutent pas d'étape à l'historique.
+async function ouvrirFiche(b, mode) {
   if (ficheOuverte) return;
   ficheOuverte = true;
+  parLien = mode === 'lien';
+  if (parLien) history.replaceState({ fiche: b.dataset.p }, '');
+  else if (mode !== 'avance') history.pushState({ fiche: b.dataset.p }, '', adresseFiche(b.dataset.p));
   const photo = b.classList.contains('photo') ? b : b.closest('article').querySelector('.photo');
-  origine = { photo, bouton: b };
+  // Au retour, le focus va sur « Voir le détail » : la photo n'est pas un arrêt du clavier.
+  origine = { photo, bouton: photo.tabIndex < 0 ? b.closest('article').querySelector('.detail') : b };
   let doc = null;
   try { doc = await chargerFiches(); } catch (e) { doc = null; }
+  if (!ficheOuverte) return;
   remplirFiche(doc, b.dataset.p, photo.getAttribute('aria-label').replace('Voir le détail : ', ''));
-  const img = $('#f-i');
+  const img = $('#f-i'), petite = photo.querySelector('img');
+  // La miniature déjà chargée sert de fond en attendant la grande photo.
+  img.style.background = `url("${petite.currentSrc || petite.src}") center / cover`;
   img.src = b.dataset.img;
-  img.alt = photo.querySelector('img').alt;
+  img.alt = petite.alt;
   fe.scrollTop = 0;
   bloquer(true);
   clore.style.display = 'block';
+  gsap.killTweensOf(fe);
   gsap.set(fe, { visibility: 'visible' });
   if (calme) { gsap.set(fe, { clipPath: plein }); }
   else {
@@ -277,16 +345,29 @@ async function ouvrirFiche(b) {
     gsap.fromTo('#f-c > *', { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: .06, delay: .5, duration: .5, ease: 'power3.out' });
     gsap.fromTo(clore, { opacity: 0 }, { opacity: 1, delay: .5, duration: .3 });
   }
-  clore.focus({ preventScroll: true });
+  fe.focus({ preventScroll: true });
+  isoler(fe, true);
 }
-function fermerFiche() {
+function refermerFiche() {
   if (!ficheOuverte) return;
   ficheOuverte = false;
+  retourDemande = false;
   clore.style.display = 'none';
-  const fin = () => { gsap.set(fe, { visibility: 'hidden' }); bloquer(false); origine.bouton.focus({ preventScroll: true }); };
+  const fin = () => { if (ficheOuverte) return; gsap.set(fe, { visibility: 'hidden' }); isoler(fe, false); bloquer(false); origine.bouton.focus({ preventScroll: true }); };
   if (calme) return fin();
   gsap.to(fe, { clipPath: coupe(origine.photo.getBoundingClientRect()), duration: .6, ease: 'expo.inOut', onComplete: fin });
 }
+// Fermer et Échap reviennent d'une étape ; pour une fiche ouverte par un lien, on nettoie seulement l'adresse.
+function fermerFiche() {
+  if (!ficheOuverte || retourDemande) return;
+  if (parLien || !history.state || !history.state.fiche) { history.replaceState(null, '', location.pathname); refermerFiche(); }
+  else { retourDemande = true; history.back(); }
+}
+addEventListener('popstate', e => {
+  const cle = e.state && e.state.fiche;
+  if (!cle) refermerFiche();
+  else if (!ficheOuverte) { const b = $(`.photo[data-p="${cle}"]`); if (b) ouvrirFiche(b, 'avance'); }
+});
 $$('.ouvre').forEach(b => b.addEventListener('click', () => ouvrirFiche(b)));
 clore.addEventListener('click', fermerFiche);
 addEventListener('keydown', e => {

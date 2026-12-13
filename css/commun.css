@@ -23,7 +23,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* === BARRE === */
-.barre { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 12px var(--marge); background: var(--nuit-2); }
+.barre { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 10px var(--marge); min-height: 64px; background: var(--nuit-2); }
 .marque { font-family: var(--titre); text-transform: uppercase; font-size: 1.25rem; letter-spacing: .02em; text-decoration: none; white-space: nowrap; }
 .menu { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); }
 .menu a { text-decoration: none; font-weight: 500; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .25s; }
@@ -68,7 +68,7 @@ footer { background: var(--nuit-2); }
 #feuille { position: fixed; inset: 0; background: var(--clair); color: var(--nuit); z-index: 60; visibility: hidden; overflow-y: auto; }
 #feuille img { width: 100%; height: 56vh; object-fit: cover; display: block; background: var(--nuit); }
 #feuille .cont { padding: 30px var(--marge) 70px; display: grid; grid-template-columns: 1fr 1.25fr; gap: 40px; align-items: start; }
-#feuille h2 { grid-column: 1 / -1; color: var(--rouge); font-size: clamp(2.5rem, 5.6vw, 5.4rem); }
+#feuille h2 { grid-column: 1 / -1; color: var(--rouge); font-size: clamp(2.5rem, 5.6vw, 5.4rem); line-height: 1.2; }
 #feuille h3 { font-size: 1.5rem; margin: 20px 0 10px; }
 #feuille h3:first-child { margin-top: 0; }
 #feuille ul { padding-left: 20px; }
@@ -113,3 +113,29 @@ footer { background: var(--nuit-2); }
 .premiere .ch-barre { position: absolute; height: 4px; }
 @media (max-width: 899px) { .ch-role { display: none; } }
 @media (prefers-reduced-motion: reduce) { .js #chargeur { display: none; } }
+
+#feuille:focus, #visionneuse:focus { outline: none; }
+#feuille :focus-visible { outline-color: var(--nuit); }
+#feuille #clore:focus-visible { outline-color: var(--rouge); }
+.ch-passer { display: none; }
+.premiere .ch-passer { display: block; position: absolute; left: var(--marge); bottom: 26px; color: var(--gris); font-weight: 500; }
+
+/* === CLAVIER ET LECTEUR D'ÉCRAN === */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.aller { position: fixed; left: 12px; top: 10px; z-index: 110; background: #fff; color: var(--nuit); padding: 12px 18px; font-weight: 700; text-decoration: none; transform: translateY(-80px); }
+.aller:focus { transform: none; outline: 3px solid var(--rouge); }
+#contenu:focus { outline: none; }
+
+/* === TAILLE DES ZONES À TOUCHER === */
+.marque { display: inline-flex; align-items: center; min-height: 44px; }
+.detail { padding: 11px 0; margin-top: 4px; border-bottom: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.docs a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0; }
+.social-links { gap: 4px; margin-left: -10px; }
+.social-links a { display: grid; place-items: center; width: 44px; height: 44px; }
+.footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 899px), (pointer: coarse) {
+  .footer-section li { margin-bottom: 0; min-height: 44px; display: flex; align-items: center; }
+  .footer-section li a { display: flex; align-items: center; min-height: 44px; width: 100%; }
+}
+/* Message : sur une seule ligne si possible, et visible aussi sur fond blanc (CV). */
+#toast { width: max-content; outline: 2px solid var(--nuit); }

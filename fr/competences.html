@@ -12,10 +12,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="../css/commun.css?v=8">
-  <link rel="stylesheet" href="../css/page-competences.css?v=9">
+  <link rel="stylesheet" href="../css/commun.css?v=11">
+  <link rel="stylesheet" href="../css/page-competences.css?v=11">
 </head>
 <body>
+  <a class="aller" href="#contenu">Aller au contenu</a>
   <div id="chargeur" aria-hidden="true">
     <canvas id="ch-ciel"></canvas>
     <div class="ch-haut"><span class="ch-nom">CHANE-YIN Hugues</span><span class="ch-role">Réseaux &amp; Télécommunications</span></div>
@@ -35,7 +36,7 @@
     </nav>
   </header>
 
-  <main>
+  <main id="contenu" tabindex="-1">
     <section class="entete">
       <h1 id="t-page">Compétences</h1>
       <p class="intro">Choisissez votre besoin, ou les compétences qui vous intéressent : les tâches où je les ai mises en œuvre, en stage et en projet, s'affichent ici.</p>
@@ -45,18 +46,28 @@
       <aside class="choix" aria-label="Choisir des compétences" data-lenis-prevent>
         <h2>Votre besoin</h2>
         <div class="besoins" id="besoins"></div>
+        <a class="vers-taches" id="versTaches" href="#selection" hidden>Aller aux tâches</a>
         <details class="precis" id="precis" open><summary><h2>Ou des compétences précises</h2></summary>
           <div id="groupes"></div></details>
         <button class="effacer" id="effacer" hidden>Tout effacer</button>
       </aside>
-      <div class="resultats" aria-live="polite">
-        <div class="selection" id="selection" hidden></div>
+      <div class="resultats">
+        <div class="selection" id="selection" tabindex="-1" hidden></div>
         <div class="vide" id="vide">
           <b>Que recherchez-vous ?</b>
-          <p>Sélectionnez un besoin, par exemple « Maintenir et faire évoluer un SI », ou une ou plusieurs compétences. Chaque tâche indique où elle a été réalisée et renvoie vers le détail.</p>
+          <p>Sélectionnez un besoin, par exemple « Maintenir et faire évoluer un SI », ou une ou plusieurs compétences. Chaque tâche indique où elle a été réalisée ; celles qui ont une flèche ouvrent le détail.</p>
           <span class="indice">Commencez par un besoin</span>
         </div>
         <div class="liste" id="liste"></div>
+        <button class="plus" id="plus" hidden>Voir les autres tâches<i class="fas fa-plus" aria-hidden="true"></i></button>
+        <div class="suite" id="suite" hidden>
+          <p>Ce profil correspond à votre besoin ?</p>
+          <div class="suite-actions">
+            <a class="bouton" href="contact.html">Me contacter</a>
+            <a class="geste" href="cv.html">Voir le CV</a>
+            <button class="geste" id="copierLien">Copier le lien de cette recherche</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -94,7 +105,7 @@
   <script src="../js/lib/gsap.min.js"></script>
   <script src="../js/lib/ScrollTrigger.min.js"></script>
   <script src="../js/lib/lenis.min.js"></script>
-  <script src="../js/commun.js?v=8"></script>
-  <script src="../js/competences.js?v=7"></script>
+  <script src="../js/commun.js?v=10"></script>
+  <script src="../js/competences.js?v=12"></script>
 </body>
 </html>

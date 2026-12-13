@@ -17,6 +17,7 @@ $$('.filtre').forEach(b => b.addEventListener('click', () => {
   grille.classList.toggle('filtree', f !== 'tout');
   cartes.forEach(c => c.classList.toggle('masque', !(f === 'tout' || c.dataset.t.split(' ').includes(f))));
   ScrollTrigger.refresh();
+  direSeulement(f === 'tout' ? 'Tous les projets sont affichés' : 'Projets affichés : ' + b.textContent);
   if (calme) return;
   cartes.filter(c => !c.classList.contains('masque')).forEach(c => {
     const n = c.getBoundingClientRect(), a = avant.get(c);
@@ -34,8 +35,8 @@ function ouvrirDepuisLien() {
   if (!cle) return;
   const b = $(`.photo[data-p="${cle}"]`);
   toutDevoiler();
-  if (lenis) lenis.scrollTo(b, { immediate: true, offset: -90 }); else b.scrollIntoView({ block: 'center' });
-  setTimeout(() => ouvrirFiche(b), 250);
+  if (lenis) lenis.scrollTo(b, { immediate: true, offset: -90, force: true }); else b.scrollIntoView({ block: 'center' });
+  setTimeout(() => ouvrirFiche(b, 'lien'), 250);
 }
 document.fonts.ready.then(() => ScrollTrigger.refresh());
 entree.then(ouvrirDepuisLien);

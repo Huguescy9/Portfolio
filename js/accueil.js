@@ -3,10 +3,13 @@
 // La phrase de recherche s'allume mot à mot.
 const phrase = $('#phrase');
 phrase.innerHTML = phrase.textContent.split(' ').map(m => `<span>${m}</span>`).join(' ');
-if (!calme) gsap.to('#phrase span', { opacity: 1, stagger: .5, ease: 'none', scrollTrigger: { trigger: '#phrase', start: 'top 75%', end: 'bottom 50%', scrub: .4 } });
+if (!calme) gsap.to('#phrase span', { opacity: 1, stagger: .5, ease: 'none', scrollTrigger: { trigger: '#phrase', start: 'top 85%', end: 'center 55%', scrub: .4 } });
 
 // Plongée dans le G de HUGUES : on zoome sur le point le plus épais de la lettre,
 // la photo s'ouvre alors jusqu'à remplir tout l'écran.
+
+// Caché dès le départ : sinon il se voit derrière le ciel qui se referme, puis refait son entrée.
+if (!calme) gsap.set('#sous > span', { y: 26, opacity: 0 });
 
 let G = null, encre = null, lettres = [], hauteurMot = 0;
 const gr = $('#m-g'), z = { p: 0 }, courbe = gsap.parseEase('power3.in');
@@ -57,30 +60,53 @@ function appliquer() {
 }
 function monterIntro() {
   poserVoile();
-  if (calme) { $('#voile').style.display = 'none'; $('#sous').style.display = 'none'; return; }
+  // Sans animation, la photo et le texte sont visibles d'emblée : la recherche d'emploi passe au-dessus du titre.
+  if (calme) { $('#voile').style.display = 'none'; $('#apres').prepend($('#sous')); $('#sous').style.position = 'static'; return; }
   // Entrée : les lettres de HUGUES montent une à une, comme les titres des autres pages, puis la ligne du dessous.
   if (!window.huguesForme) lettres.forEach((paire, i) => gsap.from(paire, { y: hauteurMot * 1.15, duration: .95, delay: .08 + i * .06, ease: 'power4.out' }));
-  gsap.from('#sous span', { y: 26, opacity: 0, duration: .8, delay: .55, ease: 'power3.out' });
-  gsap.timeline({ scrollTrigger: { trigger: '#intro', start: 'top top', end: '+=170%', pin: true, scrub: .5 } })
+  gsap.to('#sous > span', { y: 0, opacity: 1, duration: .8, stagger: .08, delay: .25, ease: 'power3.out' });
+  const plongee = gsap.timeline({ scrollTrigger: { trigger: '#intro', start: 'top top', end: '+=170%', pin: true, scrub: .5 } })
     .to('#sous', { opacity: 0, duration: .1 }, 0)
     .to('#contour', { opacity: 0, duration: .14 }, .02)
     .to(z, { p: 1, duration: .8, ease: 'none', onUpdate: appliquer }, 0)
     .fromTo('.intro-photo', { scale: 1.2 }, { scale: 1, duration: 1, ease: 'none' }, 0)
     .to('#apres', { opacity: 1, duration: .16 }, .76)
     .to({}, { duration: .12 });
+  // Le lien de l'introduction est invisible avant la plongée : au clavier, la page y descend.
+  $('#apres a').addEventListener('focus', e => {
+    if (!e.target.matches(':focus-visible') || plongee.progress() > .9) return;
+    const y = plongee.scrollTrigger.end - 4;
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
+  });
 }
 
 // Projets en vedette : à l'horizontale sur grand écran, à la verticale sur mobile.
-gsap.matchMedia().add({ ordi: '(min-width:900px) and (prefers-reduced-motion: no-preference)', mob: '(max-width:899px) and (prefers-reduced-motion: no-preference)' }, ctx => {
+gsap.matchMedia().add({ ordi: '(min-width:900px) and (min-height:560px) and (prefers-reduced-motion: no-preference)', mob: '(max-width:899px) and (prefers-reduced-motion: no-preference), (max-height:559px) and (prefers-reduced-motion: no-preference)' }, ctx => {
   const rail = $('#rail');
   if (ctx.conditions.ordi) {
     const dist = () => rail.scrollWidth - innerWidth;
     const tw = gsap.to(rail, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '#projets', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true } });
+    // Au clavier, la page avance jusqu'au projet qui reçoit le focus.
+    const suivre = e => {
+      const v = e.target.closest('.volet');
+      if (!v || !e.target.matches(':focus-visible')) return;
+      const x = Math.min(Math.max(v.offsetLeft - (innerWidth - v.offsetWidth) / 2, 0), dist());
+      const y = tw.scrollTrigger.start + x;
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
+    };
+    rail.addEventListener('focusin', suivre);
     $$('.volet .photo img').forEach(i => gsap.fromTo(i, { xPercent: -6 }, { xPercent: 6, ease: 'none', scrollTrigger: { trigger: i.closest('.volet'), containerAnimation: tw, start: 'left right', end: 'right left', scrub: true } }));
+    return () => rail.removeEventListener('focusin', suivre);
   } else {
     $$('.volet .photo img').forEach(i => gsap.from(i, { scale: 1.2, ease: 'none', scrollTrigger: { trigger: i, start: 'top bottom', end: 'bottom top', scrub: true } }));
   }
 });
+
+// Un panneau plus haut que l'écran défile jusqu'à sa dernière ligne avant que le suivant le recouvre.
+const mesurerPans = () => $$('.pan').forEach(p => p.style.top = Math.min(0, innerHeight - p.offsetHeight) + 'px');
+mesurerPans();
+addEventListener('resize', mesurerPans);
+document.fonts.ready.then(mesurerPans);
 
 if (!calme) {
   const pans = $$('.pan');
