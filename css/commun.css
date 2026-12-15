@@ -101,7 +101,6 @@ footer { background: var(--nuit-2); }
 .js:not(.premiere) #chargeur > * { visibility: hidden; }
 .ch-haut { display: flex; justify-content: space-between; gap: 16px; font-weight: 700; }
 .ch-nom { font-family: var(--titre); text-transform: uppercase; font-size: 1.25rem; letter-spacing: .02em; }
-.ch-role { color: var(--gris); }
 .ch-compte { align-self: flex-end; font-family: var(--titre); font-size: clamp(7rem, 28vw, 24rem); line-height: .82; text-align: right; }
 .ch-barre { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; }
 .ch-barre i { display: block; height: 100%; background: var(--rouge); transform: scaleX(0); transform-origin: 0 50%; }
@@ -109,16 +108,19 @@ footer { background: var(--nuit-2); }
 .premiere #chargeur { background: #050a1c; }
 .premiere #ch-ciel { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .premiere .ch-haut, .premiere .ch-compte { position: relative; }
-.premiere .ch-compte { color: transparent; -webkit-text-stroke: 1.5px rgba(246, 247, 251, .85); font-size: clamp(5rem, 15vw, 12rem); line-height: .85; }
+.premiere .ch-compte { font-size: clamp(2.8rem, 7vw, 6.4rem); line-height: .9; font-variant-numeric: tabular-nums; }
+.premiere .ch-nom, .premiere .ch-passer { background: var(--nuit); padding: 5px 10px; margin-left: -10px; }
+.premiere .ch-nom { font-weight: 400; margin-top: -4px; }
+/* Le mot final reste caché tant que les grandes lettres se referment dessus. */
+.ferme #lm, .ferme #lc { visibility: hidden; }
 .premiere .ch-barre { position: absolute; height: 4px; }
-@media (max-width: 899px) { .ch-role { display: none; } }
 @media (prefers-reduced-motion: reduce) { .js #chargeur { display: none; } }
 
 #feuille:focus, #visionneuse:focus { outline: none; }
 #feuille :focus-visible { outline-color: var(--nuit); }
 #feuille #clore:focus-visible { outline-color: var(--rouge); }
 .ch-passer { display: none; }
-.premiere .ch-passer { display: block; position: absolute; left: var(--marge); bottom: 26px; color: var(--gris); font-weight: 500; }
+.premiere .ch-passer { display: block; position: absolute; left: var(--marge); bottom: 26px; color: var(--clair); font-weight: 500; }
 
 /* === CLAVIER ET LECTEUR D'ÉCRAN === */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

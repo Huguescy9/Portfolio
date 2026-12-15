@@ -11,8 +11,8 @@ if (!calme) {
   gsap.ticker.lagSmoothing(0);
 }
 
-// Chargeur. Première visite : un ciel étoilé tourne au-dessus d'antennes pendant le chargement.
-// Sur l'accueil, il se referme ensuite dans les lettres de HUGUES en partant du G, puis laisse place à la photo.
+// Chargeur. Première visite : la photo du ciel se prend en pose longue, de 21:40 à 05:12.
+// Sur l'accueil, il se referme ensuite dans les lettres de HUGUES en partant du G, et la photo continue autour, sous un voile.
 // Visites suivantes : un simple rideau qui se lève. « entree » se résout quand la page apparaît.
 const chargeur = $('#chargeur');
 
@@ -33,153 +33,177 @@ function pointDansLettre(lettre, police) {
   return { x: (px - T * .4) / T, y: (py - T * 1.5) / T, r: mx / T };
 }
 
-// Silhouettes de radiotélescopes au premier plan.
-function dessinerAntennes(x, W, H, alpha) {
-  if (alpha <= 0) return;
-  x.save(); x.globalAlpha = alpha; x.fillStyle = '#02040c';
-  const sol = H * .9;
-  x.beginPath(); x.moveTo(0, sol); x.quadraticCurveTo(W * .3, sol - H * .035, W * .6, sol); x.quadraticCurveTo(W * .85, sol + H * .012, W, sol - H * .02); x.lineTo(W, H); x.lineTo(0, H); x.fill();
-  for (const [cx, k, ang] of [[.14, 1, -.5], [.33, .68, -.32], [.76, 1.18, -.62], [.93, .6, -.38]]) {
-    const u = Math.min(W, H) * .1 * k, bx = W * cx, by = sol + H * .004;
-    x.beginPath(); x.moveTo(bx - u * .36, by); x.lineTo(bx - u * .12, by - u * .92); x.lineTo(bx + u * .12, by - u * .92); x.lineTo(bx + u * .36, by); x.fill();
-    x.save(); x.translate(bx, by - u * 1.05); x.rotate(ang);
-    x.beginPath(); x.ellipse(0, 0, u * .98, u * .44, 0, 0, Math.PI); x.fill();
-    x.fillRect(-u * .035, -u * .8, u * .07, u * .8);
-    x.beginPath(); x.arc(0, -u * .82, u * .07, 0, 6.283); x.fill();
-    x.restore();
-  }
-  x.restore();
+// Pose longue : la photo d'accueil se prend sous les yeux du visiteur. Les étoiles partent de simples points,
+// puis leurs traînées s'allongent. La photo fait 1920 x 1291, le ciel y tourne autour du point (1166, 593).
+const PHOTO_L = 1920, PHOTO_H = 1291;
+const FS_POSE = `precision highp float;varying vec2 v;uniform sampler2D f,m;uniform vec2 e,d;uniform float a,o,n,k0;
+const vec2 T=vec2(1920.,1291.);const vec2 P=vec2(1166.,593.);
+vec2 uv(vec2 q){return vec2((q.x-d.x)/d.y,q.y/T.y);}
+void main(){vec2 q=(vec2(v.x,1.-v.y)-.5)*e+T*.5;vec2 r=q-P;vec3 b=texture2D(f,uv(q)).rgb,c=b;
+for(int i=0;i<30;i++){float t=a*float(i)/29.;vec2 s=P+mat2(cos(t),sin(t),-sin(t),cos(t))*r,w=uv(s);
+float z=max(step(.4,texture2D(m,s/T).r),max(step(w.x,0.),step(1.,w.x)));c=min(c,mix(texture2D(f,w).rgb,vec3(1.),z));}
+float z=texture2D(m,q/T).r;
+gl_FragColor=vec4(mix(max(min(c,1.)-k0,0.)*n,b*o,smoothstep(.25,.75,z)),1.);}`;
+
+// Chaque point garde la lumière la plus faible trouvée le long de son arc : une traînée redevient une étoile.
+// Renvoie null si la carte graphique ne suit pas : la photo s'affiche alors telle quelle.
+function poseWebGL(img, masque, L, H) {
+  const c = document.createElement('canvas'), q = Math.min(1, 1700 / L);
+  c.width = Math.round(L * q); c.height = Math.round(H * q);
+  const G = c.getContext('webgl', { preserveDrawingBuffer: true });
+  if (!G) return null;
+  try {
+    const p = G.createProgram();
+    [[G.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'], [G.FRAGMENT_SHADER, FS_POSE]].forEach(([type, src]) => { const s = G.createShader(type); G.shaderSource(s, src); G.compileShader(s); G.attachShader(p, s); });
+    G.linkProgram(p);
+    if (!G.getProgramParameter(p, G.LINK_STATUS)) return null;
+    G.useProgram(p);
+    G.bindBuffer(G.ARRAY_BUFFER, G.createBuffer()); G.bufferData(G.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), G.STATIC_DRAW);
+    const l = G.getAttribLocation(p, 'a'); G.enableVertexAttribArray(l); G.vertexAttribPointer(l, 2, G.FLOAT, false, 0, 0);
+    [img, masque].forEach((im, i) => {
+      G.activeTexture(G.TEXTURE0 + i); G.bindTexture(G.TEXTURE_2D, G.createTexture());
+      G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, im);
+      [[G.TEXTURE_WRAP_S, G.CLAMP_TO_EDGE], [G.TEXTURE_WRAP_T, G.CLAMP_TO_EDGE], [G.TEXTURE_MIN_FILTER, G.LINEAR]].forEach(([k, v]) => G.texParameteri(G.TEXTURE_2D, k, v));
+    });
+    const u = {}; ['f', 'm', 'e', 'd', 'a', 'o', 'n', 'k0'].forEach(n => { u[n] = G.getUniformLocation(p, n); });
+    G.uniform1i(u.f, 0); G.uniform1i(u.m, 1); G.uniform2f(u.d, (PHOTO_L - img.naturalWidth) / 2, img.naturalWidth);
+    return {
+      canevas: c,
+      // Appareil lent : on calcule moins de points, l'image est un peu plus douce mais reste fluide.
+      alleger() { c.width = Math.round(c.width * .6); c.height = Math.round(c.height * .6); },
+      dessiner(ech, pose, t) {
+        G.viewport(0, 0, c.width, c.height);
+        G.uniform2f(u.e, L / ech, H / ech); G.uniform1f(u.a, .17 * (1 - pose)); G.uniform1f(u.o, Math.pow(pose, 1.6));
+        G.uniform1f(u.n, (3.4 - 2.4 * Math.pow(pose, .6)) * Math.min(1, t / .35)); G.uniform1f(u.k0, .2 * Math.pow(1 - pose, 1.5));
+        G.drawArrays(G.TRIANGLES, 0, 3);
+      },
+      liberer() { const e = G.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); },
+    };
+  } catch (e) { return null; }
 }
 
-// Ciel animé sur le canevas du chargeur. v pilote la vitesse, la longueur des traînées et les antennes.
-function cielEtoile(cv) {
-  const x = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
-  const W = cv.width = Math.round(innerWidth * dpr), H = cv.height = Math.round(innerHeight * dpr);
-  // Le ciel garde ses traînées sur un canevas à part ; l'écran le recopie puis ajoute antennes et masque.
-  const off = document.createElement('canvas'); off.width = W; off.height = H;
-  const o = off.getContext('2d');
-  const px = W * .5, py = H * .16, R = Math.hypot(W, H) * 1.05;
-  const teintes = ['225,233,255', '200,214,255', '255,238,214', '255,206,168', '255,168,168'];
-  const et = Array.from({ length: innerWidth < 900 ? 900 : 1500 }, () => {
-    const chaud = Math.random() < .3;
-    return { r: Math.sqrt(Math.random()) * R, a: Math.random() * 6.283, b: .3 + Math.random() * .7, c: teintes[chaud ? 2 + Math.floor(Math.random() * 3) : Math.floor(Math.random() * 2)], w: Math.random() < .05 ? 2.4 : (Math.random() < .3 ? 1.3 : .8) };
-  });
-  o.fillStyle = '#050a1c'; o.fillRect(0, 0, W, H);
-  const v = { vit: .0012, trace: .14, ant: 1, z: 1 };
-  let masque = null, vivant = true;
-  (function dessin() {
-    if (!vivant) return;
-    o.globalCompositeOperation = 'source-over';
-    o.fillStyle = `rgba(5,10,28,${v.trace})`; o.fillRect(0, 0, W, H);
-    o.globalCompositeOperation = 'lighter';
-    for (const s of et) {
-      const a0 = s.a; s.a += v.vit * (1.25 - s.r / R * .5);
-      o.strokeStyle = `rgba(${s.c},${s.b})`; o.lineWidth = s.w * dpr * 1.3;
-      o.beginPath(); o.arc(px, py, s.r, a0, s.a); o.stroke();
-    }
-    x.globalCompositeOperation = 'source-over';
-    x.clearRect(0, 0, W, H); x.drawImage(off, 0, 0);
-    dessinerAntennes(x, W, H, v.ant);
-    if (masque) {
-      // Le navigateur refuse le texte géant : on agrandit une image des lettres dessinée une fois.
-      const m = masque, s = 1 + (m.sMax - 1) * v.z;
-      x.globalCompositeOperation = 'destination-in';
-      x.save(); x.translate(m.ax, m.ay); x.scale(s, s); x.translate(-m.ax, -m.ay);
-      x.drawImage(m.img, m.bx, m.by, m.bw, m.bh);
-      x.restore();
-    }
-    requestAnimationFrame(dessin);
-  })();
+// Dessine l'instant t (en secondes) de la pose longue sur le canevas du chargeur.
+function poseLongue(cv, img, masque) {
+  const x = cv.getContext('2d'), k = Math.min(devicePixelRatio || 1, 2), L = cv.width = Math.round(cv.clientWidth * k), H = cv.height = Math.round(cv.clientHeight * k);
+  const gl = poseWebGL(img, masque, L, H), hero = $('.intro-photo');
+  const borne = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+  const expo = gsap.parseEase('expo.inOut'), cubique = gsap.parseEase('power2.inOut');
+  // Place finale de la photo : celle de l'accueil, agrandie de 20 %.
+  const r = hero ? hero.getBoundingClientRect() : { left: 0, top: 0, width: L / k, height: H / k };
+  const cx = (r.left + r.width / 2) * k, cy = (r.top + r.height / 2) * k;
+  const couvre = hero ? Math.max(hero.offsetWidth / PHOTO_L, hero.offsetHeight / PHOTO_H) * k : Math.max(L / PHOTO_L, H / PHOTO_H);
+  const avecPhoto = (ech, voile) => {
+    x.drawImage(img, cx - img.naturalWidth / 2 * ech, cy - PHOTO_H / 2 * ech, img.naturalWidth * ech, PHOTO_H * ech);
+    if (voile > 0) { x.fillStyle = `rgba(5,10,28,${voile})`; x.fillRect(0, 0, L, H); }
+  };
+  let mot = null;
   return {
-    v,
-    arreter() { vivant = false; },
-    // mot : { fs, lettres: [{ c, x, y }], ax, ay, r } en pixels CSS (y = ligne de base).
-    masquer(mot) {
-      const k = dpr, f = mot.fs * k, K = 3;
-      const mes = x.measureText ? (x.font = `${f}px Anton`, x.measureText('HUGUES')) : null;
-      const A = mes ? mes.fontBoundingBoxAscent : f * .95, De = mes ? mes.fontBoundingBoxDescent : f * .25;
-      const ls = mot.lettres.map(l => ({ c: l.c, x: l.x * k, y: l.y * k }));
-      const bx = ls[0].x - f * .1, by = ls[0].y - A, bw = ls[ls.length - 1].x + f * .8 - bx, bh = A + De;
-      const img = document.createElement('canvas'); img.width = Math.ceil(bw * K); img.height = Math.ceil(bh * K);
-      const mx = img.getContext('2d');
-      mx.scale(K, K); mx.translate(-bx, -by); mx.font = `${f}px Anton`; mx.fillStyle = '#000';
-      ls.forEach(l => mx.fillText(l.c, l.x, l.y));
-      const ax = mot.ax * k, ay = mot.ay * k, rr = mot.r * k;
-      const sMax = Math.max(Math.hypot(ax, ay), Math.hypot(W - ax, ay), Math.hypot(ax, H - ay), Math.hypot(W - ax, H - ay)) / rr * 1.15;
-      masque = { img, bx, by, bw, bh, ax, ay, sMax };
+    liberer() { if (gl) gl.liberer(); },
+    alleger() { if (gl) gl.alleger(); },
+    // m : { fs, lettres: [{ c, x, y }], ax, ay, r } en pixels CSS (y = ligne de base).
+    masquer(m) {
+      const f = m.fs * k, K = 3; x.font = `${f}px Anton`;
+      const mes = x.measureText('HUGUES'), A = mes.fontBoundingBoxAscent, ls = m.lettres.map(l => ({ c: l.c, x: l.x * k, y: l.y * k }));
+      const bx = ls[0].x - f * .1, by = ls[0].y - A, bw = ls[ls.length - 1].x + f * .8 - bx, bh = A + mes.fontBoundingBoxDescent;
+      // Le navigateur refuse le texte géant : on agrandit une image des lettres dessinée une fois.
+      const im = document.createElement('canvas'); im.width = Math.ceil(bw * K); im.height = Math.ceil(bh * K);
+      const c = im.getContext('2d'); c.scale(K, K); c.translate(-bx, -by); c.font = x.font; ls.forEach(l => c.fillText(l.c, l.x, l.y));
+      const ax = m.ax * k, ay = m.ay * k;
+      mot = { f, ls, im, bx, by, bw, bh, ax, ay, sMax: Math.max(Math.hypot(ax, ay), Math.hypot(L - ax, ay), Math.hypot(ax, H - ay), Math.hypot(L - ax, H - ay)) / (m.r * k) * 1.15 };
+    },
+    image(t) {
+      const u = borne(t, .1, 2.6), pose = u * u * (3 - 2 * u), ech = couvre * (1 + .2 * cubique(borne(t, 0, 3)));
+      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+      if (gl && pose < 1) {
+        gl.dessiner(ech, pose, t);
+        x.drawImage(gl.canevas, cx - L / 2, cy - H / 2, L, H);
+      } else avecPhoto(ech, gl ? 0 : .85 * (1 - pose));
+      const z = borne(t, 2.5, 3.9);
+      if (mot && z > 0) {
+        const s = 1 + (mot.sMax - 1) * (1 - expo(z)), o = borne(z, .86, 1);
+        x.save(); x.globalCompositeOperation = 'destination-in';
+        x.translate(mot.ax, mot.ay); x.scale(s, s); x.translate(-mot.ax, -mot.ay);
+        x.drawImage(mot.im, mot.bx, mot.by, mot.bw, mot.bh); x.restore();
+        if (o > 0) { x.globalAlpha = o; x.font = `${mot.f}px Anton`; x.strokeStyle = '#fff'; x.lineWidth = 1.6 * k; mot.ls.forEach(l => x.strokeText(l.c, l.x, l.y)); x.globalAlpha = 1; }
+      }
+      return pose;
     },
   };
 }
 
 const entree = new Promise(fin => {
   if (!chargeur || calme) { if (chargeur) chargeur.style.display = 'none'; fin(); return; }
-  const premiere = document.documentElement.classList.contains('premiere');
+  const racine = document.documentElement, premiere = racine.classList.contains('premiere');
   const delai = ms => new Promise(r => setTimeout(r, ms));
-  // On attend les polices et, sur l'accueil, la photo d'ouverture ; les autres images arrivent ensuite.
-  const photo = $('.intro-photo');
-  const pret = Promise.race([Promise.all([document.fonts.ready, photo ? photo.decode().catch(() => {}) : null]), delai(premiere ? 2500 : 900)]);
   const lever = () => {
-    gsap.to(chargeur, { yPercent: -100, duration: premiere ? .9 : .6, ease: 'power4.inOut', onComplete: () => { chargeur.style.visibility = 'hidden'; if (lenis) lenis.start(); } });
+    gsap.to(chargeur, { yPercent: -100, duration: premiere ? .9 : .6, ease: 'power4.inOut', onComplete: () => { chargeur.style.visibility = 'hidden'; racine.classList.remove('premiere', 'ferme'); if (lenis) lenis.start(); } });
     setTimeout(fin, premiere ? 380 : 220);
   };
   if (lenis) lenis.stop();
-  if (!premiere) { pret.then(lever); return; }
+  const heros = $('.intro-photo');
+  if (!premiere) { Promise.race([Promise.all([document.fonts.ready, heros ? heros.decode().catch(() => {}) : null]), delai(900)]).then(lever); return; }
 
-  const ciel = cielEtoile($('#ch-ciel'));
-  const n = $('#ch-n'), b = $('#ch-b'), v = { p: 0 };
-  const montre = () => { n.textContent = Math.round(v.p); b.style.transform = 'scaleX(' + v.p / 100 + ')'; };
+  // L'animation a besoin de la photo et du contour des antennes. Hors de l'accueil, la photo est chargée exprès.
+  const image = src => { const i = new Image(); i.src = src; return i; };
+  const photo = heros || image('../assets/web/hero-etoiles' + (matchMedia('(max-width: 899px) and (orientation: portrait)').matches ? '-mini' : '') + '.webp');
+  const masque = image('../assets/web/masque-antennes.png');
+  const n = $('#ch-n'), b = $('#ch-b');
+  let fini = false, pose = null, boucle = 0;
   // Le chargeur redevient un simple rideau pour les pages suivantes.
-  let fini = false, tl = null;
   const ranger = () => {
-    ciel.arreter();
+    if (pose) pose.liberer();
     chargeur.style.visibility = 'hidden';
     chargeur.style.background = '';
     gsap.set(chargeur, { opacity: 1 });
-    document.documentElement.classList.remove('premiere');
+    racine.classList.remove('premiere');
     if (lenis) lenis.start();
   };
   // Un clic, une touche ou un défilement suffit pour passer l'animation.
   const gestes = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+  const clore = () => { fini = true; cancelAnimationFrame(boucle); gestes.forEach(g => removeEventListener(g, passer)); removeEventListener('resize', tourner); racine.classList.remove('ferme'); };
   const passer = () => {
     if (fini) return;
-    fini = true;
-    gestes.forEach(g => removeEventListener(g, passer));
-    montee.kill(); gsap.killTweensOf(v); if (tl) tl.kill();
+    clore();
     gsap.to(chargeur, { opacity: 0, duration: .35, ease: 'power2.out', onComplete: ranger });
     fin();
   };
-  const terminer = () => { if (fini) return; fini = true; gestes.forEach(g => removeEventListener(g, passer)); ranger(); };
+  // Fenêtre redimensionnée ou téléphone tourné : les lettres ont changé de place.
+  const largeur = innerWidth, tourner = () => { if (innerWidth !== largeur) passer(); };
   const aide = document.createElement('span');
   aide.className = 'ch-passer';
   aide.textContent = matchMedia('(hover:hover)').matches ? 'Cliquez pour passer' : 'Touchez pour passer';
   chargeur.appendChild(aide);
-
-  gsap.from('.ch-haut > *', { opacity: 0, y: 12, duration: .6, stagger: .1, ease: 'power3.out' });
-  gsap.from('.ch-compte', { opacity: 0, y: 40, duration: .8, ease: 'power3.out' });
-  gsap.to(ciel.v, { vit: .012, trace: .04, duration: 1.8, ease: 'power2.in' });
-  const montee = gsap.to(v, { p: 90, duration: 1.4, ease: 'power2.inOut', onUpdate: montre });
   gestes.forEach(g => addEventListener(g, passer, { passive: true }));
-  Promise.all([pret, delai(1400)]).then(() => {
+  addEventListener('resize', tourner);
+
+  const tout = Promise.all([document.fonts.load('100px Anton').then(() => document.fonts.ready), photo.decode(), masque.decode()]).then(() => true, () => false);
+  Promise.race([tout, delai(4000).then(() => false)]).then(async ok => {
     if (fini) return;
-    montee.kill();
-    gsap.to(v, { p: 100, duration: .3, ease: 'power1.inOut', onUpdate: montre, onComplete: () => {
-      // Sur l'accueil, la page fournit la place exacte des lettres de HUGUES.
-      const lettres = typeof window.motAccueil === 'function' ? Promise.resolve(window.voilePret).then(() => window.motAccueil()).catch(() => null) : Promise.resolve(null);
-      lettres.then(mot => {
-        if (fini) return;
-        tl = gsap.timeline({ onComplete: terminer });
-        tl.to(['.ch-haut', '.ch-compte', '.ch-barre', '.ch-passer'], { opacity: 0, duration: .3 });
-        if (!mot) { tl.add(fin, '<.2').to(chargeur, { yPercent: -100, duration: .9, ease: 'power4.inOut' }, '<'); return; }
-        window.huguesForme = true;
-        ciel.masquer(mot);
-        chargeur.style.background = 'transparent';
-        tl.to(ciel.v, { z: 0, duration: 1.4, ease: 'expo.inOut' }, '<')
-          .to(ciel.v, { ant: 0, duration: .5 }, '<')
-          .to(ciel.v, { vit: .004, trace: .015, duration: 1.4, ease: 'power2.out' }, '<')
-          .add(fin)
-          .to('#ch-ciel', { opacity: 0, duration: .9, ease: 'power2.inOut' });
-      });
-    } });
+    // Connexion trop lente : on n'attend pas plus, le rideau se lève.
+    if (!ok) { clore(); lever(); return; }
+    // Sur l'accueil, la page fournit la place exacte des lettres de HUGUES.
+    const mot = typeof window.motAccueil === 'function' ? await Promise.resolve(window.voilePret).then(() => window.motAccueil()).catch(() => null) : null;
+    if (fini) return;
+    pose = poseLongue($('#ch-ciel'), photo, masque);
+    if (mot) { pose.masquer(mot); window.huguesForme = true; racine.classList.add('ferme'); }
+    let debut = 0, avant = 0, images = 0, lent = 0, sombre = false, entre = false;
+    const pas = h => {
+      if (fini) return;
+      if (!debut) debut = h;
+      const t = (h - debut) / 1000, p = pose.image(t);
+      // Les premières images servent à mesurer la vitesse de l'appareil.
+      if (avant && ++images <= 14) { if (images > 4 && h - avant > 34) lent++; if (images === 14 && lent >= 6) pose.alleger(); }
+      avant = h;
+      const min = Math.round(1300 + 452 * p) % 1440; // de 21:40 à 05:12
+      n.textContent = String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+      b.style.transform = `scaleX(${p})`;
+      if (t > 2.5 && !sombre) { sombre = true; gsap.to(['.ch-haut', '.ch-compte', '.ch-barre', '.ch-passer'], { opacity: 0, duration: .3 }); if (mot) chargeur.style.background = 'transparent'; }
+      if (!mot && t > 2.85) { clore(); lever(); pose.liberer(); return; }
+      if (t > 3.7 && !entre) { entre = true; fin(); }
+      if (t > 3.95) { clore(); gsap.to('#ch-ciel', { opacity: 0, duration: .4, ease: 'none', onComplete: ranger }); return; }
+      boucle = requestAnimationFrame(pas);
+    };
+    boucle = requestAnimationFrame(pas);
   });
 });
 

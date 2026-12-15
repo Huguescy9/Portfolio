@@ -57,6 +57,8 @@ function appliquer() {
   gr.setAttribute('transform', m);
   $('#contour').setAttribute('transform', m);
   $('#voile').style.visibility = z.p >= .999 ? 'hidden' : 'visible';
+  // Un texte devenu transparent reste cliquable : seul celui qu'on voit doit recevoir les clics.
+  if (!calme) { $('#sous').style.pointerEvents = z.p > .1 ? 'none' : ''; $('#apres').style.pointerEvents = z.p >= .999 ? '' : 'none'; }
 }
 function monterIntro() {
   poserVoile();

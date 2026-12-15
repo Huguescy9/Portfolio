@@ -6,7 +6,9 @@
 .intro { position: relative; height: 100dvh; overflow: hidden; background: var(--nuit); }
 .intro-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #voile { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#v-r { fill: var(--nuit); }
+/* Voile autour des lettres : la photo se devine derrière. */
+#v-r { fill: var(--nuit); fill-opacity: .84; }
+@media (prefers-reduced-motion: no-preference) { .js .intro-photo { transform: scale(1.2); } }
 #m-t, .lettre { font-family: var(--titre); }
 .sous span { display: block; }
 .sous strong { display: block; font-family: var(--titre); font-weight: 400; text-transform: uppercase; font-size: clamp(1.9rem, 3.4vw, 3rem); line-height: 1.15; }
